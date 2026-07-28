@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\QrTypeController;
 use App\Http\Controllers\Audit\AuditLogController;
 use App\Http\Controllers\Contacts\ContactController;
 use App\Http\Controllers\Documents\DocumentController;
+use App\Http\Controllers\Documents\PrivateDocumentController;
 use App\Http\Controllers\Faqs\FaqController;
 use App\Http\Controllers\Incident\IncidentsController;
 use App\Http\Controllers\Investigation\InvestigationsController;
@@ -54,6 +55,34 @@ Route::get('/', function () {
 // ->middleware(['auth', 'verified'])
 // ->name('dashboard');
 
+// Route::get('/dashboard', function () {
+
+//     $statusCounts = AccidentReport::select('status', DB::raw('count(*) as total'))
+//         ->groupBy('status')
+//         ->pluck('total', 'status');
+
+//     return Inertia::render('Dashboard', [
+//         'stats' => [
+//             'users' => User::count(),
+//             'accidents' => AccidentReport::count(),
+//             'jobs' => Job::count(),
+//             'contacts' => Contact::count(),
+//         ],
+
+//         'charts' => [
+//             'statusLabels' => $statusCounts->keys(),
+//             'statusData' => $statusCounts->values(),
+//         ],
+
+//         // Permissions
+//         'canViewDashboard' => auth()->user()->can('view dashboard'),
+//         'canViewAnalytics' => auth()->user()->can('view analytics'),
+//     ]);
+
+// })
+// ->middleware(['auth', 'verified'])
+// ->name('dashboard');
+
 Route::get('/dashboard', function () {
       $statusCounts = AccidentReport::select('status', DB::raw('count(*) as total'))
         ->groupBy('status')
@@ -69,7 +98,10 @@ Route::get('/dashboard', function () {
          'charts' => [
             'statusLabels' => $statusCounts->keys(),
             'statusData' => $statusCounts->values(),
-        ]
+        ],
+         // Permissions
+        'canViewDashboard' => auth()->user()->can('view dashboard'),
+        'canViewAnalytics' => auth()->user()->can('view analytics'),
     ]);
 })
 ->middleware(['auth', 'verified'])
@@ -268,6 +300,56 @@ Route::middleware('auth')->group(function () {
     Route::post('/documents/upload', [DocumentController::class, 'upload']);
     Route::put('/documents/{id}/rename', [DocumentController::class, 'rename']);
     Route::delete('/documents/{id}', [DocumentController::class, 'destroy']);
+
+
+
+
+
+    //private document repository
+    Route::get('/all-private-documents', [PrivateDocumentController::class, 'GetPrivateDocuments'])->name('private-documents.index');
+    Route::get('/private-document-repository/folders', [PrivateDocumentController::class,'folders']);
+    Route::post('/private-document-repository/folder', [PrivateDocumentController::class,'createFolder']);
+    Route::get('/private-document-repository/folder/{folder}', [PrivateDocumentController::class,'openFolder']);
+    Route::post('/private-document-repository/upload', [PrivateDocumentController::class,'upload']);
+    Route::get('/private-document-repository/download/{file}', [PrivateDocumentController::class,'download']);
+    Route::get('/private-document-repository/preview/{file}', [PrivateDocumentController::class,'preview']);
+    Route::delete('/private-document-repository/file/{file}', [PrivateDocumentController::class, 'deleteFile']);
+    Route::delete('/private-document-repository/folder/{folder}', [PrivateDocumentController::class, 'deleteFolder']);
+
+    Route::put('/private-document-repository/folder/{folder}', [PrivateDocumentController::class, 'renameFolder']);
+    Route::put('/private-document-repository/file/{file}', [PrivateDocumentController::class, 'renameFile']);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     //accidents & incidents routes
     Route::get('/all-accidents', [AccidentsController::class, 'GetAccidents'])->name('accidents.index');

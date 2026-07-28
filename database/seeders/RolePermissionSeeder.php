@@ -19,6 +19,8 @@ class RolePermissionSeeder extends Seeder
         // Define permissions
         $permissions = [
             'manage access control',
+            'view dashboard',
+            'view analytics',
         ];
 
         // Create and store all permissions
