@@ -238,6 +238,13 @@ const chartInsights = computed(() => {
                           </template>
                         </Card>
 
+                         <Card title="Short Video Uploading" v-if="can('manage short videos')"
+                          subTitle="Create, edit & delete short videos" routeName="videos.index">
+                          <template #icon>
+                            <FolderOpenFilled style="font-size: 24px; color: #14b8a6;" />
+                          </template>
+                        </Card>
+
                         <Card title="Trail Audit" v-if="can('manage trail audit')"
                           subTitle="Create, edit & delete Trail Audit" routeName="trail-audit.index">
                           <template #icon>

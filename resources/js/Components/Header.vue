@@ -247,11 +247,19 @@ const handleDropdownClick = () => {
                         @mouseleave="hideDropdown"
                     >
                         <Link 
+                            :href="route('accidentPage')"
+                            class="block px-4 py-2 text-sm text-white hover:bg-teal-800/50 hover:text-teal-200 transition"
+                            @click="handleDropdownClick"
+                        >
+                            All Completed Reports
+                        </Link>
+                        
+                        <Link 
                             :href="route('documentRepository')"
                             class="block px-4 py-2 text-sm text-white hover:bg-teal-800/50 hover:text-teal-200 transition"
                             @click="handleDropdownClick"
                         >
-                            Document Repository
+                            Public Documents
                         </Link>
                         <Link 
                             :href="route('nationalRegulation')"
@@ -267,13 +275,7 @@ const handleDropdownClick = () => {
                         >
                             Investigation Process
                         </Link> -->
-                        <Link 
-                            :href="route('accidentPage')"
-                            class="block px-4 py-2 text-sm text-white hover:bg-teal-800/50 hover:text-teal-200 transition"
-                            @click="handleDropdownClick"
-                        >
-                            Accident  Reports
-                        </Link>
+                       
                     </div>
                 </div>
 
@@ -317,6 +319,14 @@ const handleDropdownClick = () => {
                             @click="handleDropdownClick"
                         >
                             Announcements
+                        </Link>
+
+                         <Link 
+                           :href="route('videoshowcasePage')"
+                            class="block px-4 py-2 text-sm text-white hover:bg-teal-800/50 hover:text-teal-200 transition"
+                            @click="handleDropdownClick"
+                        >
+                            Video Showcase
                         </Link>
                     </div>
                 </div>
@@ -426,6 +436,13 @@ const handleDropdownClick = () => {
                             </Link>
                             <Link :href="route('announcementsPage')" class="block px-4 py-2 text-white/90 hover:bg-teal-800/50 rounded-lg transition" @click="toggleMobileMenu">
                                 Announcements
+                            </Link>
+                             <Link 
+                            :href="route('videoshowcasePage')"
+                                class="block px-4 py-2 text-sm text-white hover:bg-teal-800/50 hover:text-teal-200 transition"
+                                @click="handleDropdownClick"
+                            >
+                                Video Showcase
                             </Link>
                         </div>
                     </div>

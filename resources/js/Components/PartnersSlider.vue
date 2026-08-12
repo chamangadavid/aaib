@@ -12,39 +12,45 @@ const partners = [
   },
   {
     id: 2,
-    name: 'Partner 1',
+    name: 'AAIB',
     logo: '/assets/partners/1.png',
-    description: 'Strategic Partner'
+    description: 'Strategic Partner',
+    link:'https://aaib.org.zm/'
   },
   {
     id: 3,
-    name: 'Partner 2',
+    name: 'ICAO',
     logo: '/assets/partners/2.png',
-    description: 'Collaboration Partner'
+    description: 'Collaboration Partner',
+    link:'https://www.icao.int/'
+    
   },
   {
     id: 4,
-    name: 'Partner 3',
+    name: 'ITU',
     logo: '/assets/partners/3.png',
-    description: 'Technical Partner'
+    description: 'Technical Partner',
+    link:'https://www.itu.int/'
   },
-  {
-    id: 5,
-    name: 'Partner 4',
-    logo: '/assets/partners/4.png',
-    description: 'Industry Partner'
-  },
+  // {
+  //   id: 5,
+  //   name: 'Partner 4',
+  //   logo: '/assets/partners/4.png',
+  //   description: 'Industry Partner'
+  // },
   {
     id: 6,
-    name: 'Partner 6',
+    name: 'AFCAC',
     logo: '/assets/partners/6.png',
-    description: 'Aviation Partner'
+    description: 'Aviation Partner',
+    link:'https://www.afcac.org/',
   },
   {
     id: 7,
     name: 'CAA',
     logo: '/assets/partners/caa_main-logo.png',
-    description: 'Civil Aviation Authority'
+    description: 'Civil Aviation Authority',
+    link:'https://www.caa.co.zm/'
   }
 ];
 
@@ -198,7 +204,24 @@ const getLogoSize = () => {
             :key="`${partner.id}-${index}`"
             class="partner-card flex-shrink-0 group"
           >
-            <div 
+          <a
+              :href="partner.link || '#'"
+              :target="partner.link ? '_blank' : undefined"
+              :rel="partner.link ? 'noopener noreferrer' : undefined"
+              class="flex items-center justify-center bg-white rounded-lg md:rounded-xl shadow-md hover:shadow-xl transition-all duration-300 transform hover:scale-105"
+              :class="getLogoSize()"
+              @click="partner.link ? undefined : $event.preventDefault()"
+          >
+              <img 
+                  :src="partner.logo" 
+                  :alt="partner.name"
+                  loading="lazy"
+                  class="w-full h-full object-contain p-2 md:p-3 lg:p-4 filter grayscale hover:grayscale-0 transition-all duration-300"
+                  @error="(e) => e.target.src = '/assets/partners/placeholder.png'"
+              />
+          </a>
+
+            <!-- <div 
               class="flex items-center justify-center bg-white rounded-lg md:rounded-xl shadow-md hover:shadow-xl transition-all duration-300 transform hover:scale-105"
               :class="getLogoSize()"
             >
@@ -209,7 +232,7 @@ const getLogoSize = () => {
                 class="w-full h-full object-contain p-2 md:p-3 lg:p-4 filter grayscale hover:grayscale-0 transition-all duration-300"
                 @error="(e) => e.target.src = '/assets/partners/placeholder.png'"
               />
-            </div>
+            </div> -->
             <!-- Hide description on mobile to save space -->
             <div class="text-center mt-2 md:mt-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 hidden md:block">
               <p class="text-xs md:text-sm font-semibold text-teal-700">{{ partner.name }}</p>

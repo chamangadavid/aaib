@@ -117,7 +117,7 @@ import { Link } from '@inertiajs/vue3';
                     <ul class="space-y-2">
                         <li>
                             <Link href="#" class="text-white/60 hover:text-teal-400 transition-colors text-sm block">
-                                (+260) 211-225-625</Link>
+                                (+260) 950-029-469</Link>
                         </li>
                         <li>
                             <Link href="#" class="text-white/60 hover:text-teal-400 transition-colors text-sm block">

@@ -80,7 +80,7 @@ const submitReport = async () => {
                     Immediate reporting helps us respond quickly and effectively
                 </p>
                 <div class="mt-4 text-sm text-white/60">
-                    Emergency hotline: <span class="text-teal-400 font-bold">+260 211 123456</span> (24/7)
+                    Emergency hotline: <span class="text-teal-400 font-bold">+260 950 029 469</span> (24/7)
                 </div>
             </div>
         </template>

@@ -21,6 +21,7 @@ const statuses = [
     'Analysis Ongoing',
     'Preliminary Report',
     'Final Report Pending',
+    'Completed',
     'Closed'
 ];
 

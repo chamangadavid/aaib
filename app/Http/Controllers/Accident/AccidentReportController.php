@@ -116,7 +116,7 @@ class AccidentReportController extends Controller
     public function resolve(Request $request, $id)
     {
         $request->validate([
-            'status' => 'required|in:Reported,Under Investigation,On-Site Investigation,Analysis Ongoing,Preliminary Report,Final Report Pending,Closed',
+            'status' => 'required|in:Reported,Under Investigation,On-Site Investigation,Analysis Ongoing,Preliminary Report,Final Report Pending,Completed,Closed',
             'summary' => 'nullable|string',
             'file' => 'nullable|file|max:10240'
         ]);
@@ -158,43 +158,14 @@ class AccidentReportController extends Controller
     }
 
     //shows or display all reports regardless their status
-    public function publicReports()
-    {
-        $reports = AccidentReport::latest()
-            ->get()
-            ->map(function ($report) {
-                return [
-                    'id' => $report->id,
-                    'title' => trim($report->summary ?? $report->description),
-                    'reference' => 'AAIB-' . date('Y', strtotime($report->accident_date)) . '-' . str_pad($report->id, 3, '0', STR_PAD_LEFT),
-                    'year' => date('Y', strtotime($report->accident_date)),
-                    'date' => date('F d, Y', strtotime($report->accident_date)),
-                    'status' => $report->status,
-                    'type' => $report->report_type,
-                    'file_url' => $report->follow_up_file 
-                        ? asset('storage/' . $report->follow_up_file) 
-                        : null,
-                    'summary' => trim($report->summary ?? $report->description),
-                ];
-            });
-
-        return response()->json([
-            'reports' => $reports
-        ]);
-    }
-
-    //only show closed, uder investigation where follow_up_file exist
     // public function publicReports()
     // {
-    //     $reports = AccidentReport::whereNotNull('follow_up_file') // only published reports
-    //         //->where('status', 'Closed') // only completed investigations
-    //         ->whereIn('status', ['Closed', 'Under Investigation', 'Preliminary Report','Final Report Pending']) //only show report that closed, under investigation, preliminery report, final report
-    //         ->latest()
+    //     $reports = AccidentReport::latest()
     //         ->get()
     //         ->map(function ($report) {
     //             return [
     //                 'id' => $report->id,
-    //                 'title' => $report->summary ?? $report->description,
+    //                 'title' => trim($report->summary ?? $report->description),
     //                 'reference' => 'AAIB-' . date('Y', strtotime($report->accident_date)) . '-' . str_pad($report->id, 3, '0', STR_PAD_LEFT),
     //                 'year' => date('Y', strtotime($report->accident_date)),
     //                 'date' => date('F d, Y', strtotime($report->accident_date)),
@@ -203,7 +174,7 @@ class AccidentReportController extends Controller
     //                 'file_url' => $report->follow_up_file 
     //                     ? asset('storage/' . $report->follow_up_file) 
     //                     : null,
-    //                 'summary' => $report->summary
+    //                 'summary' => trim($report->summary ?? $report->description),
     //             ];
     //         });
 
@@ -212,50 +183,231 @@ class AccidentReportController extends Controller
     //     ]);
     // }
 
-    public function search(Request $request)
+
+    public function publicReports()
     {
-        $query = $request->query('q'); // search term
-        $type = $request->query('type'); // 'accident' or 'incident'
+        $reports = AccidentReport::query()
+            // ->whereIn('status', ['Completed', 'Closed'])
+            ->whereIn('status', ['Completed'])
+            ->latest()
+            ->get()
+            ->map(function ($report) {
+                return [
+                    'id' => $report->id,
+                    'title' => trim($report->summary ?? $report->description),
 
-        $reports = AccidentReport::query();
+                    'reference' => 'AAIB-' .
+                        date('Y', strtotime($report->accident_date)) .
+                        '-' .
+                        str_pad($report->id, 3, '0', STR_PAD_LEFT),
 
-        // Filter by type if provided
-        if ($type && in_array($type, ['Accident', 'Incident'])) {
-            $reports->where('report_type', $type);
-        }
+                    'year' => date('Y', strtotime($report->accident_date)),
 
-        // Search by title, description, location
-        if ($query) {
-            $reports->where(function($q) use ($query) {
-                $q->where('summary', 'like', "%{$query}%")
-                ->orWhere('description', 'like', "%{$query}%")
-                 ->orWhere('report_type', 'like', "%{$query}%")
-                  ->orWhere('accident_date', 'like', "%{$query}%")
-                  ->orWhere('injuries', 'like', "%{$query}%")
-                    ->orWhere('damage', 'like', "%{$query}%")
-                      ->orWhere('status', 'like', "%{$query}%")
-                       ->orWhere('location', 'like', "%{$query}%")
-                   ->orWhere('aircraft_registration', 'like', "%{$query}%")
-                ->orWhere('location', 'like', "%{$query}%");
+                    'date' => date(
+                        'F d, Y',
+                        strtotime($report->accident_date)
+                    ),
+
+                    'status' => $report->status,
+                    'type' => $report->report_type,
+
+                    'file_url' => $report->follow_up_file
+                        ? asset('storage/' . $report->follow_up_file)
+                        : null,
+
+                    'summary' => trim(
+                        $report->summary ?? $report->description
+                    ),
+                ];
             });
-        }
 
-        // Get latest first
-        $reports = $reports->latest()->get()->map(function ($report) {
+        return response()->json([
+            'reports' => $reports
+        ]);
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+public function search(Request $request)
+{
+    $query = trim($request->query('q', ''));
+    $type = $request->query('type');
+
+    $reports = AccidentReport::query()
+
+        // IMPORTANT:
+        // Only Completed and Closed investigations are searchable
+        ->whereIn('status', ['Completed', 'Closed']);
+
+    // Accident / Incident
+    if (in_array($type, ['Accident', 'Incident'])) {
+        $reports->where('report_type', $type);
+    }
+
+    // Keyword search
+    if ($query !== '') {
+        $reports->where(function ($q) use ($query) {
+            $q->where('summary', 'like', "%{$query}%")
+                ->orWhere('description', 'like', "%{$query}%")
+                ->orWhere('location', 'like', "%{$query}%")
+                ->orWhere('aircraft_registration', 'like', "%{$query}%")
+                ->orWhere('aircraft_type', 'like', "%{$query}%")
+                ->orWhere('injuries', 'like', "%{$query}%")
+                ->orWhere('damage', 'like', "%{$query}%")
+                ->orWhere('accident_date', 'like', "%{$query}%")
+                ->orWhere('status', 'like', "%{$query}%"); 
+        });
+    }
+
+    $reports = $reports
+        ->latest()
+        ->get()
+        ->map(function ($report) {
             return [
                 'id' => $report->id,
                 'title' => trim($report->summary ?? $report->description),
                 'type' => $report->report_type,
-                'date' => date('F Y', strtotime($report->accident_date)),
+                'date' => $report->accident_date
+                    ? date('F Y', strtotime($report->accident_date))
+                    : null,
                 'location' => $report->location,
                 'status' => $report->status,
                 'summary' => trim($report->summary ?? $report->description),
-                'file_url' => $report->follow_up_file ? asset('storage/' . $report->follow_up_file) : null,
+                'file_url' => $report->follow_up_file
+                    ? asset('storage/' . $report->follow_up_file)
+                    : null,
             ];
         });
 
-        return response()->json($reports);
-    }
+    return response()->json($reports);
+}
+
+// public function search(Request $request)
+// {
+//     $query = trim($request->query('q', ''));
+//     $type = $request->query('type');
+
+//     $reports = AccidentReport::query()
+//         ->whereIn('status', ['Completed', 'Closed']);
+
+//     if ($type && in_array($type, ['Accident', 'Incident'])) {
+//         $reports->where('report_type', $type);
+//     }
+
+//     if ($query !== '') {
+//         $reports->where(function ($q) use ($query) {
+//             $q->where('summary', 'like', "%{$query}%")
+//                 ->orWhere('description', 'like', "%{$query}%")
+//                 ->orWhere('location', 'like', "%{$query}%")
+//                 ->orWhere('aircraft_registration', 'like', "%{$query}%")
+//                 ->orWhere('aircraft_type', 'like', "%{$query}%");
+//         });
+//     }
+
+//     dd([
+//         'query' => $query,
+//         'type' => $type,
+//         'count' => $reports->count(),
+//         'results' => $reports->get(),
+//     ]);
+// }
+
+// public function search(Request $request)
+// {
+//     $type = $request->query('type');
+
+//     $reports = AccidentReport::query()
+//         ->whereIn('status', ['Completed', 'Closed']);
+
+//     if ($type && in_array($type, ['Accident', 'Incident'])) {
+//         $reports->where('report_type', $type);
+//     }
+
+//     dd($reports->get());
+// }
+
+// public function search(Request $request)
+// {
+//     $types = AccidentReport::query()
+//         ->select('report_type')
+//         ->distinct()
+//         ->pluck('report_type');
+
+//     dd($types);
+// }
+
+
+//     public function search(Request $request)
+// {
+//     $statuses = AccidentReport::query()
+//         ->select('status')
+//         ->distinct()
+//         ->pluck('status');
+
+//     dd($statuses);
+// }
+
+
+
+
+
+
+    // public function search(Request $request)
+    // {
+    //     $query = $request->query('q'); // search term
+    //     $type = $request->query('type'); // 'accident' or 'incident'
+
+    //     $reports = AccidentReport::query();
+
+    //     // Filter by type if provided
+    //     if ($type && in_array($type, ['Accident', 'Incident'])) {
+    //         $reports->where('report_type', $type);
+    //     }
+
+    //     // Search by title, description, location
+    //     if ($query) {
+    //         $reports->where(function($q) use ($query) {
+    //             $q->where('summary', 'like', "%{$query}%")
+    //             ->orWhere('description', 'like', "%{$query}%")
+    //              ->orWhere('report_type', 'like', "%{$query}%")
+    //               ->orWhere('accident_date', 'like', "%{$query}%")
+    //               ->orWhere('injuries', 'like', "%{$query}%")
+    //                 ->orWhere('damage', 'like', "%{$query}%")
+    //                   ->orWhere('status', 'like', "%{$query}%")
+    //                    ->orWhere('location', 'like', "%{$query}%")
+    //                ->orWhere('aircraft_registration', 'like', "%{$query}%")
+    //             ->orWhere('location', 'like', "%{$query}%");
+    //         });
+    //     }
+
+    //     // Get latest first
+    //     $reports = $reports->latest()->get()->map(function ($report) {
+    //         return [
+    //             'id' => $report->id,
+    //             'title' => trim($report->summary ?? $report->description),
+    //             'type' => $report->report_type,
+    //             'date' => date('F Y', strtotime($report->accident_date)),
+    //             'location' => $report->location,
+    //             'status' => $report->status,
+    //             'summary' => trim($report->summary ?? $report->description),
+    //             'file_url' => $report->follow_up_file ? asset('storage/' . $report->follow_up_file) : null,
+    //         ];
+    //     });
+
+    //     return response()->json($reports);
+    // }
 
     public function investigationDetails(AccidentReport $result)
     {

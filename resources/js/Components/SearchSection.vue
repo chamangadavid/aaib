@@ -37,8 +37,17 @@ const searchInvestigations = async () => {
 };
 
 const getStatusColor = (status) => {
-    return status === 'Completed' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700';
+    if (status === 'Completed') {
+        return 'bg-green-100 text-green-700';
+    }
+
+    if (status === 'Closed') {
+        return 'bg-blue-100 text-blue-700';
+    }
+
+    return 'bg-gray-100 text-gray-700';
 };
+
 
 const goToDetails = (result) => {
     router.visit(`/all-search-investigations-details/${result.id}`);

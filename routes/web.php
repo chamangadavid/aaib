@@ -8,6 +8,7 @@ use App\Http\Controllers\Audit\AuditLogController;
 use App\Http\Controllers\Contacts\ContactController;
 use App\Http\Controllers\Documents\DocumentController;
 use App\Http\Controllers\Documents\PrivateDocumentController;
+use App\Http\Controllers\Videos\VideoController;
 use App\Http\Controllers\Faqs\FaqController;
 use App\Http\Controllers\Incident\IncidentsController;
 use App\Http\Controllers\Investigation\InvestigationsController;
@@ -188,6 +189,10 @@ Route::get('/announcement', function () {
     return Inertia::render('Site/Announcements');
 })->name('announcementsPage');
 
+Route::get('/video-showcases', function () {
+    return Inertia::render('Site/VideoShow');
+})->name('videoshowcasePage');
+
 //details page for management team members
 Route::get('/management-team/{id}', function ($id) {
     $member = Team::findOrFail($id);
@@ -213,7 +218,7 @@ Route::get('/jobs/active', [JobController::class, 'getActiveJobs']);
 Route::get('/public-members', [TeamController::class, 'publicMember']);
 Route::get('/all-jobs-details/{job}', [JobController::class, 'details']);
 Route::get('/all-search-investigations-details/{result}', [AccidentReportController::class, 'investigationDetails']);
-
+Route::get('/get-public-videos', [VideoController::class, 'publicVideos']);
 
 
 
@@ -302,9 +307,6 @@ Route::middleware('auth')->group(function () {
     Route::delete('/documents/{id}', [DocumentController::class, 'destroy']);
 
 
-
-
-
     //private document repository
     Route::get('/all-private-documents', [PrivateDocumentController::class, 'GetPrivateDocuments'])->name('private-documents.index');
     Route::get('/private-document-repository/folders', [PrivateDocumentController::class,'folders']);
@@ -315,12 +317,23 @@ Route::middleware('auth')->group(function () {
     Route::get('/private-document-repository/preview/{file}', [PrivateDocumentController::class,'preview']);
     Route::delete('/private-document-repository/file/{file}', [PrivateDocumentController::class, 'deleteFile']);
     Route::delete('/private-document-repository/folder/{folder}', [PrivateDocumentController::class, 'deleteFolder']);
-
     Route::put('/private-document-repository/folder/{folder}', [PrivateDocumentController::class, 'renameFolder']);
     Route::put('/private-document-repository/file/{file}', [PrivateDocumentController::class, 'renameFile']);
 
 
 
+    //videos
+    Route::get('/all-videos', [VideoController::class, 'GetVideos'])->name('videos.index');
+
+        Route::get('/videos-all',[VideoController::class,'videos']);
+
+    Route::post('/videos/upload',[VideoController::class,'upload']);
+
+    Route::put('/videos/{video}', [VideoController::class, 'update']);
+
+    Route::delete('/videos/{video}',[VideoController::class,'delete']);
+
+    Route::get('/videos/download/{video}',[VideoController::class,'download']);
 
 
 
