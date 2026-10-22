@@ -303,6 +303,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/documents/folders', [DocumentController::class, 'index']);
     Route::post('/documents/folder', [DocumentController::class, 'storeFolder']);
     Route::post('/documents/upload', [DocumentController::class, 'upload']);
+    Route::get('/documents/{id}/download', [DocumentController::class, 'download']);
+    Route::get('/documents/{id}/preview', [DocumentController::class, 'preview']);
     Route::put('/documents/{id}/rename', [DocumentController::class, 'rename']);
     Route::delete('/documents/{id}', [DocumentController::class, 'destroy']);
 

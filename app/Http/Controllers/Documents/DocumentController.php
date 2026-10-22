@@ -98,6 +98,43 @@ class DocumentController extends Controller
         );
     }
 
+    // Download document
+public function download($id)
+{
+    $document = Document::findOrFail($id);
+
+    $path = $document->file_path;
+
+    if (!Storage::disk('public')->exists($path)) {
+        abort(404, 'Document file not found.');
+    }
+
+    return Storage::disk('public')->download(
+        $path,
+        $document->name
+    );
+}
+
+// Preview document
+public function preview($id)
+{
+    $document = Document::findOrFail($id);
+
+    $path = $document->file_path;
+
+    if (!Storage::disk('public')->exists($path)) {
+        abort(404, 'Document file not found.');
+    }
+
+    return response()->file(
+        Storage::disk('public')->path($path),
+        [
+            'Content-Disposition' => 'inline; filename="' .
+                basename($document->name) . '"',
+        ]
+    );
+}
+
 
     
 }

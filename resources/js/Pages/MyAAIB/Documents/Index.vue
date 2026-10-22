@@ -1,3 +1,4 @@
+<!-- resources\js\Pages\MyAAIB\Documents\Index.vue -->
 <script setup>
 import { ref, onMounted, h, computed } from 'vue';
 import { Head } from '@inertiajs/vue3';
@@ -10,6 +11,7 @@ import {
   UploadOutlined, 
   DeleteOutlined, 
   DownloadOutlined,
+  EyeOutlined ,
   EditOutlined,
   PlusOutlined,
   ReloadOutlined,
@@ -166,17 +168,43 @@ const columns = [
     customRender: ({ record }) => {
         return h('div', { class: 'flex gap-2 justify-center' }, [
 
+        // DOWNLOAD
+h(Tooltip, { title: 'Download File' }, {
+    default: () =>
+        h('a', {
+            href: `/documents/${record.id}/download`,
+            class: 'text-teal-600 hover:text-teal-700',
+            title: 'Download document'
+        }, [
+            h(DownloadOutlined, { class: 'text-lg' })
+        ])
+}),
+
+// PREVIEW
+h(Tooltip, { title: 'Preview File' }, {
+    default: () =>
+        h('a', {
+            href: `/documents/${record.id}/preview`,
+            target: '_blank',
+            rel: 'noopener noreferrer',
+            class: 'text-teal-600 hover:text-teal-700'
+        }, [
+            h(EyeOutlined, { class: 'text-lg' })
+        ])
+}),
+
+
             // DOWNLOAD
-            h(Tooltip, { title: 'Download File' }, {
-                default: () =>
-                    h('a', {
-                        href: `/storage/${record.file_path}`,
-                        target: '_blank',
-                        class: 'text-teal-600 hover:text-teal-700'
-                    }, [
-                        h(DownloadOutlined, { class: 'text-lg' })
-                    ])
-            }),
+            // h(Tooltip, { title: 'Download File' }, {
+            //     default: () =>
+            //         h('a', {
+            //             href: `/storage/${record.file_path}`,
+            //             target: '_blank',
+            //             class: 'text-teal-600 hover:text-teal-700'
+            //         }, [
+            //             h(DownloadOutlined, { class: 'text-lg' })
+            //         ])
+            // }),
 
             // DELETE
             h(Popconfirm, {
