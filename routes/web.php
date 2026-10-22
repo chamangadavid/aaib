@@ -305,6 +305,11 @@ Route::middleware('auth')->group(function () {
     Route::put('/regulations/{id}', [NationalRegulationsController::class, 'update']);
     Route::delete('/regulations/{id}', [NationalRegulationsController::class, 'destroy']);
 
+
+    Route::get('/public/regulations/{id}/preview', [NationalRegulationsController::class, 'publicPreview'])->name('public.regulations.preview');
+
+
+
     //document repository routes
     Route::get('/all-documents', [DocumentController::class, 'GetIDocuments'])->name('document.index');
     Route::get('/documents/folders', [DocumentController::class, 'index']);

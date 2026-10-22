@@ -1,14 +1,16 @@
+
+<!-- resources/js/Pages/MyAAIB/Regulations/ViewRegulations.vue -->
 <script setup>
-import { ref, watch } from 'vue';
-import { Modal, Tag, Divider, Descriptions } from 'ant-design-vue';
-import { 
-  FilePdfOutlined, 
-  CalendarOutlined, 
-  FolderOutlined,
-  FileTextOutlined,
-  CloseOutlined,
-  EyeOutlined,
-  DownloadOutlined
+import { ref, watch, computed } from 'vue';
+import { Modal, Tag, Divider } from 'ant-design-vue';
+import {
+    FilePdfOutlined,
+    CalendarOutlined,
+    FolderOutlined,
+    FileTextOutlined,
+    CloseOutlined,
+    EyeOutlined,
+    DownloadOutlined
 } from '@ant-design/icons-vue';
 
 const props = defineProps({
@@ -20,12 +22,46 @@ const emit = defineEmits(['update:open']);
 
 const localOpen = ref(false);
 
-watch(() => props.open, (val) => {
-    localOpen.value = val;
+watch(
+    () => props.open,
+    (val) => {
+        localOpen.value = val;
+    },
+    { immediate: true }
+);
+
+watch(localOpen, (val) => {
+    emit('update:open', val);
+});
+
+// Use Laravel routes to access the PDF securely through Storage.
+const previewUrl = computed(() => {
+    if (!props.regulation?.id || !props.regulation?.regulation_file) {
+        return null;
+    }
+
+    return `/public/regulations/${props.regulation.id}/preview`;
+});
+
+const downloadUrl = computed(() => {
+    if (!props.regulation?.id || !props.regulation?.regulation_file) {
+        return null;
+    }
+
+    return `/public/regulations/${props.regulation.id}/download`;
+});
+
+const fileName = computed(() => {
+    if (!props.regulation?.regulation_file) {
+        return 'No document uploaded';
+    }
+
+    return props.regulation.regulation_file.split('/').pop();
 });
 
 const formatDate = (date) => {
     if (!date) return 'N/A';
+
     return new Date(date).toLocaleDateString('en-US', {
         year: 'numeric',
         month: 'long',
@@ -37,20 +73,28 @@ const formatDate = (date) => {
 
 const getDocumentTypeColor = (type) => {
     const typeLower = type?.toLowerCase() || '';
+
     if (typeLower.includes('regulation')) return 'blue';
     if (typeLower.includes('annex')) return 'purple';
     if (typeLower.includes('standard')) return 'green';
     if (typeLower.includes('guidance')) return 'orange';
+
     return 'teal';
 };
 
 const getDocumentTypeIcon = (type) => {
     const typeLower = type?.toLowerCase() || '';
+
     if (typeLower.includes('regulation')) return '📋';
     if (typeLower.includes('annex')) return '📎';
     if (typeLower.includes('standard')) return '⭐';
     if (typeLower.includes('guidance')) return '📘';
+
     return '📄';
+};
+
+const closeModal = () => {
+    localOpen.value = false;
 };
 </script>
 
@@ -59,7 +103,7 @@ const getDocumentTypeIcon = (type) => {
         :open="localOpen"
         title="Details Information"
         :footer="null"
-        @cancel="localOpen = false"
+        @cancel="closeModal"
         width="900px"
         :maskClosable="true"
         class="view-regulation-modal"
@@ -68,11 +112,17 @@ const getDocumentTypeIcon = (type) => {
             <!-- Header with Icon -->
             <div class="header-gradient rounded-xl p-6 mb-6">
                 <div class="flex items-center gap-4">
-                    <div class="w-14 h-14 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center shadow-lg">
+                    <div
+                        class="w-14 h-14 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center shadow-lg"
+                    >
                         <FilePdfOutlined class="text-3xl text-white" />
                     </div>
+
                     <div class="flex-1">
-                        <h3 class="text-xl font-bold text-white mb-1">Detail Information</h3>
+                        <h3 class="text-xl font-bold text-white mb-1">
+                            Detail Information
+                        </h3>
+
                         <p class="text-teal-50 text-sm flex items-center gap-2">
                             <FileTextOutlined class="text-sm" />
                             Aviation Regulation Document Details
@@ -84,28 +134,53 @@ const getDocumentTypeIcon = (type) => {
             <!-- Content Sections -->
             <div class="space-y-6">
                 <!-- Title Section -->
-                <div class="flex items-start gap-3 p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-all duration-200">
-                    <div class="w-10 h-10 rounded-full bg-gradient-to-r from-teal-100 to-emerald-100 flex items-center justify-center flex-shrink-0">
+                <div
+                    class="flex items-start gap-3 p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-all duration-200"
+                >
+                    <div
+                        class="w-10 h-10 rounded-full bg-gradient-to-r from-teal-100 to-emerald-100 flex items-center justify-center flex-shrink-0"
+                    >
                         <FileTextOutlined class="text-teal-600 text-lg" />
                     </div>
-                    <div class="flex-1">
-                        <div class="text-xs text-gray-500 font-medium uppercase tracking-wide mb-1">Document Title</div>
-                        <div class="text-gray-900 font-bold text-lg leading-relaxed">
+
+                    <div class="flex-1 min-w-0">
+                        <div
+                            class="text-xs text-gray-500 font-medium uppercase tracking-wide mb-1"
+                        >
+                            Document Title
+                        </div>
+
+                        <div class="text-gray-900 font-bold text-lg leading-relaxed break-words">
                             {{ regulation.title }}
                         </div>
                     </div>
                 </div>
 
                 <!-- Document Type Section -->
-                <div class="flex items-start gap-3 p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-all duration-200">
-                    <div class="w-10 h-10 rounded-full bg-gradient-to-r from-teal-100 to-emerald-100 flex items-center justify-center flex-shrink-0">
+                <div
+                    class="flex items-start gap-3 p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-all duration-200"
+                >
+                    <div
+                        class="w-10 h-10 rounded-full bg-gradient-to-r from-teal-100 to-emerald-100 flex items-center justify-center flex-shrink-0"
+                    >
                         <FolderOutlined class="text-teal-600 text-lg" />
                     </div>
+
                     <div class="flex-1">
-                        <div class="text-xs text-gray-500 font-medium uppercase tracking-wide mb-1">Document Type</div>
-                        <Tag :color="getDocumentTypeColor(regulation.document_type)" class="px-3 py-1 text-sm">
-                            <span class="mr-1">{{ getDocumentTypeIcon(regulation.document_type) }}</span>
-                            {{ regulation.document_type }}
+                        <div
+                            class="text-xs text-gray-500 font-medium uppercase tracking-wide mb-1"
+                        >
+                            Document Type
+                        </div>
+
+                        <Tag
+                            :color="getDocumentTypeColor(regulation.document_type)"
+                            class="px-3 py-1 text-sm"
+                        >
+                            <span class="mr-1">
+                                {{ getDocumentTypeIcon(regulation.document_type) }}
+                            </span>
+                            {{ regulation.document_type || 'Document' }}
                         </Tag>
                     </div>
                 </div>
@@ -116,25 +191,36 @@ const getDocumentTypeIcon = (type) => {
                         <FilePdfOutlined class="text-teal-500" />
                         <span class="ml-2 text-gray-500">Document Preview</span>
                     </Divider>
-                    
-                    <div v-if="regulation.regulation_file" class="pdf-preview-container">
-                        <div class="bg-gray-100 px-4 py-3 rounded-t-xl border-b border-gray-200 flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <FilePdfOutlined class="text-red-500 text-lg" />
-                                <span class="text-sm font-medium text-gray-700">{{ regulation.title }}.pdf</span>
+
+                    <div
+                        v-if="previewUrl"
+                        class="pdf-preview-container"
+                    >
+                        <!-- PDF Toolbar -->
+                        <div
+                            class="bg-gray-100 px-4 py-3 rounded-t-xl border-b border-gray-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+                        >
+                            <div class="flex items-center gap-2 min-w-0">
+                                <FilePdfOutlined class="text-red-500 text-lg flex-shrink-0" />
+
+                                <span class="text-sm font-medium text-gray-700 truncate">
+                                    {{ fileName }}
+                                </span>
                             </div>
-                            <div class="flex items-center gap-2">
+
+                            <div class="flex items-center gap-4 flex-shrink-0">
                                 <a
-                                    :href="`/storage/${regulation.regulation_file}`"
+                                    :href="previewUrl"
                                     target="_blank"
+                                    rel="noopener noreferrer"
                                     class="inline-flex items-center gap-1 text-teal-600 hover:text-teal-700 text-sm"
                                 >
                                     <EyeOutlined />
                                     Open in new tab
                                 </a>
+
                                 <a
-                                    :href="`/storage/${regulation.regulation_file}`"
-                                    download
+                                    :href="downloadUrl"
                                     class="inline-flex items-center gap-1 text-teal-600 hover:text-teal-700 text-sm"
                                 >
                                     <DownloadOutlined />
@@ -142,47 +228,69 @@ const getDocumentTypeIcon = (type) => {
                                 </a>
                             </div>
                         </div>
+
+                        <!-- PDF Viewer -->
                         <div class="pdf-viewer bg-gray-50 rounded-b-xl overflow-hidden">
                             <iframe
-                                :src="`/storage/${regulation.regulation_file}`"
+                                :key="previewUrl"
+                                :src="previewUrl"
+                                :title="`PDF preview: ${regulation.title}`"
                                 class="w-full h-[500px] border-0"
-                                frameborder="0"
                             ></iframe>
                         </div>
                     </div>
 
-                    <div v-else class="text-center py-8 bg-gray-50 rounded-xl">
+                    <!-- No Document State -->
+                    <div
+                        v-else
+                        class="text-center py-8 bg-gray-50 rounded-xl"
+                    >
                         <FilePdfOutlined class="text-6xl text-gray-300 mb-3" />
                         <p class="text-gray-500">No document uploaded</p>
                     </div>
                 </div>
 
                 <!-- Metadata Section -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 pt-4 border-t border-gray-100">
+                <div
+                    class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 pt-4 border-t border-gray-100"
+                >
                     <div class="flex items-center gap-2 text-sm text-gray-500">
                         <CalendarOutlined class="text-teal-500" />
-                        <span>Created: {{ formatDate(regulation.created_at) }}</span>
+                        <span>
+                            Created: {{ formatDate(regulation.created_at) }}
+                        </span>
                     </div>
-                    <div v-if="regulation.updated_at && regulation.updated_at !== regulation.created_at" class="flex items-center gap-2 text-sm text-gray-500">
+
+                    <div
+                        v-if="
+                            regulation.updated_at &&
+                            regulation.updated_at !== regulation.created_at
+                        "
+                        class="flex items-center gap-2 text-sm text-gray-500"
+                    >
                         <CalendarOutlined class="text-teal-500" />
-                        <span>Last Updated: {{ formatDate(regulation.updated_at) }}</span>
+                        <span>
+                            Last Updated: {{ formatDate(regulation.updated_at) }}
+                        </span>
                     </div>
                 </div>
             </div>
 
             <!-- Footer Actions -->
-            <div class="mt-6 pt-4 border-t border-gray-100 flex justify-end gap-3">
-                <button 
-                    @click="localOpen = false"
+            <div
+                class="mt-6 pt-4 border-t border-gray-100 flex flex-wrap justify-end gap-3"
+            >
+                <button
+                    @click="closeModal"
                     class="px-5 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-all duration-200"
                 >
                     <CloseOutlined class="mr-1" />
                     Close
                 </button>
-                <a 
-                    v-if="regulation.regulation_file"
-                    :href="`/storage/${regulation.regulation_file}`"
-                    download
+
+                <a
+                    v-if="downloadUrl"
+                    :href="downloadUrl"
                     class="inline-flex items-center gap-2 px-5 py-2 bg-gradient-to-r from-teal-600 to-emerald-600 text-white rounded-lg hover:shadow-lg transition-all duration-200 transform hover:-translate-y-0.5"
                 >
                     <DownloadOutlined />

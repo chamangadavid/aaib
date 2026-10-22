@@ -125,5 +125,30 @@ class NationalRegulationsController extends Controller
         );
     }
 
+    public function publicPreview($id)
+    {
+        $regulation = NationalRegulations::findOrFail($id);
+
+        if (empty($regulation->regulation_file)) {
+            abort(404, 'No document is attached to this regulation.');
+        }
+
+        $path = $regulation->regulation_file;
+
+        if (!Storage::disk('public')->exists($path)) {
+            abort(404, 'The attached document could not be found.');
+        }
+
+        return Storage::disk('public')->response(
+            $path,
+            basename($path),
+            [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'inline; filename="' . basename($path) . '"',
+                'X-Content-Type-Options' => 'nosniff',
+            ]
+        );
+    }
+
 
 }
