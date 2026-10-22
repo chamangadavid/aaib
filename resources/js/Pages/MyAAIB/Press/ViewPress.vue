@@ -1,3 +1,4 @@
+<!-- resources\js\Pages\MyAAIB\Press\ViewPress.vue -->
 <script setup>
 import { ref, watch } from 'vue';
 import { Modal, Button, Tag, Divider, Descriptions } from 'ant-design-vue';

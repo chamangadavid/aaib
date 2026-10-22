@@ -138,5 +138,23 @@ class NewsController extends Controller
         ]);
     }
 
+    public function publicImage($id)
+    {
+        $news = News::findOrFail($id);
+
+        if (empty($news->image)) {
+            abort(404, 'News image not found.');
+        }
+
+        // Support paths stored with or without the "storage/" prefix.
+        $path = preg_replace('#^/?storage/#', '', $news->image);
+
+        if (!Storage::disk('public')->exists($path)) {
+            abort(404, 'Image file not found in storage.');
+        }
+
+        return Storage::disk('public')->response($path);
+    }
+
 
 }

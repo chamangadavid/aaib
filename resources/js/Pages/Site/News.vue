@@ -27,12 +27,11 @@ const fetchNews = async () => {
         loading.value = true;
 
         const res = await axios.get('/public/news');
-
-        // Image URL with fallback
+        
         news.value = res.data.data.map(item => ({
             ...item,
             image: item.image
-                ? item.image
+                ? `/public/news/${item.id}/image`
                 : '/assets/placeholder-news.jpg'
         }));
 

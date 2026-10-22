@@ -219,6 +219,9 @@ Route::get('/jobs/active', [JobController::class, 'getActiveJobs']);
 Route::get('/public-members', [TeamController::class, 'publicMember']);
 Route::get('/public-members/{id}/image', [TeamController::class, 'publicMemberImage'])->name('public-members.image');
 
+
+Route::get('/public/news/{id}/image', [NewsController::class, 'publicImage'])->name('public.news.image');
+
 Route::get('/all-jobs-details/{job}', [JobController::class, 'details']);
 Route::get('/all-search-investigations-details/{result}', [AccidentReportController::class, 'investigationDetails']);
 Route::get('/get-public-videos', [VideoController::class, 'publicVideos']);
@@ -228,6 +231,7 @@ Route::get('/public-documents/{id}/download', [DocumentController::class, 'publi
 
 Route::get('/public/regulations/{id}/download', [NationalRegulationsController::class, 'publicDownload'])->name('public.regulations.download');
 
+Route::get('/public/presses/{id}/download', [PressController::class, 'publicDownload'])->name('public.presses.download');
 
 Route::middleware('auth')->group(function () {
 
@@ -282,6 +286,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/presses/{id}', [PressController::class, 'update']); 
     Route::delete('/presses/{id}', [PressController::class, 'destroy']);
     Route::get('/presses/download/{id}', [PressController::class, 'download']);
+    
+    Route::get('/public/presses/{id}/preview', [PressController::class,  'publicPreview'])->name('public.presses.preview');
 
     //announcements routes
     Route::get('/all-announcements', [AnnouncementsController::class, 'GetAnnouncements'])->name('announcement.index');

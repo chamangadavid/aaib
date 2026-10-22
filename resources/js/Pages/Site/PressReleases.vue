@@ -128,16 +128,21 @@ onMounted(() => {
                         <p class="text-gray-600 mb-4 leading-relaxed">
                             {{ trimText(release.summary, 130) }}
                         </p>
-                        <a :href="release.pdfLink" target="_blank"
+                        <a v-if="release.pdfLink" :href="release.pdfLink"
                             class="inline-flex items-center gap-2 text-teal-600 hover:text-teal-700 font-medium group">
                             <svg class="w-4 h-4 group-hover:translate-y-0.5 transition-transform" fill="none"
                                 stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
-                                </path>
+                                    d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
+
                             Download Press Release (PDF)
                         </a>
+
+                        <span v-else class="text-sm text-gray-400">
+                            No PDF attached
+                        </span>
+
                     </div>
                 </div>
 
@@ -279,104 +284,3 @@ a:hover svg {
 }
 </style>
 
-
-
-<!-- Resources/js/Pages/Site/PressReleases.vue -->
-<!-- <script setup>
-import PageLayout from '@/Components/PageLayout.vue';
-import { ref, onMounted } from 'vue';
-import axios from 'axios';
-import { debounce } from 'lodash';
-
-defineProps({
-    canLogin: Boolean,
-    canRegister: Boolean,
-});
-
-
-const searchTerm = ref('');
-const releases = ref([]);
-
-const fetchPresses = async () => {
-    try {
-        const res = await axios.get('/public/presses', {
-            params: {
-                search: searchTerm.value
-            }
-        });
-        releases.value = res.data.presses;
-    } catch (error) {
-        console.error(error);
-    }
-};
-
-const handleSearch = debounce(() => {
-    fetchPresses();
-}, 500);
-
-const trimText = (text, length = 200) => {
-    return text.length > length ? text.substring(0, length) + '...' : text;
-};
-
-onMounted(() => {
-    fetchPresses();
-});
-
-</script>
-
-<template>
-    <PageLayout title="Press Releases" :canLogin="canLogin" :canRegister="canRegister" :showHero="true">
-     
-         <template #hero>
-            <div class="text-center mt-12">
-                <h1 class="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold leading-tight mb-6">
-                    <span
-                        class="bg-gradient-to-r from-teal-400 via-emerald-400 to-teal-300 bg-clip-text text-transparent">
-                        Press Releases
-                    </span>
-                </h1>
-                <p class="text-lg sm:text-xl text-white/80 max-w-3xl mx-auto">
-                    Official statements and announcements from AAIB
-                </p>
-            </div>
-        </template>
-
-        <div class="space-y-6">
-            <div class="max-w-2xl mb-6">
-                <div class="relative">
-                    <input v-model="searchTerm" @input="handleSearch" type="text" placeholder="Search press releases..."
-                        class="w-full px-6 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-teal-500" />
-
-                    <svg class="absolute right-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" fill="none"
-                        stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                    </svg>
-                </div>
-            </div>
-            <div v-for="release in releases" :key="release.id"
-                class="border border-gray-200 rounded-xl p-6 hover:shadow-lg transition-all">
-                <div class="flex flex-wrap justify-between items-start gap-4 mb-3">
-                    <h3 class="text-xl font-bold text-gray-900">{{ trimText(release.title, 20) }}</h3>
-                    <span class="text-gray-500 text-sm">{{ release.date }}</span>
-                </div>
-                <p class="text-gray-600 mb-4">
-                    {{ trimText(release.summary, 130) }}
-                </p>
-                <a :href="release.pdfLink"
-                    class="inline-flex items-center gap-2 text-teal-600 hover:text-teal-700 font-medium">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
-                        </path>
-                    </svg>
-                    Download Press Release (PDF)
-                </a>
-            </div>
-
-            <div v-if="releases.length === 0" class="text-center py-10">
-                <p class="text-gray-500">No press releases found.</p>
-            </div>
-        </div>
-    </PageLayout>
-</template> -->
