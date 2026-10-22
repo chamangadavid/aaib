@@ -102,5 +102,28 @@ class NationalRegulationsController extends Controller
         ]);
     }
 
+    public function publicDownload($id)
+    {
+        $regulation = NationalRegulations::findOrFail($id);
+
+        if (empty($regulation->regulation_file)) {
+            abort(404, 'Regulation file not found.');
+        }
+
+        $path = $regulation->regulation_file;
+
+        if (!Storage::disk('public')->exists($path)) {
+            abort(404, 'The PDF file does not exist in storage.');
+        }
+
+        return Storage::disk('public')->download(
+            $path,
+            basename($path),
+            [
+                'Content-Type' => 'application/pdf',
+            ]
+        );
+    }
+
 
 }

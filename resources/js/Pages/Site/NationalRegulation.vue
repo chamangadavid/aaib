@@ -168,11 +168,19 @@ onMounted(fetchRegulations);
                                         </span>
                                     </div>
                                 </div>
-                                <a :href="`/storage/${annex.regulation_file}`" target="_blank"
+                                
+                                <a :href="`/public/regulations/${annex.id}/download`"
                                     class="flex items-center gap-2 px-4 py-2 bg-teal-50 text-teal-600 rounded-lg hover:bg-teal-100 transition-all duration-200 group-hover:shadow-md">
                                     <DownloadOutlined />
                                     <span class="text-sm font-medium">Download</span>
                                 </a>
+
+
+                                <!-- <a :href="`/storage/${annex.regulation_file}`" target="_blank"
+                                    class="flex items-center gap-2 px-4 py-2 bg-teal-50 text-teal-600 rounded-lg hover:bg-teal-100 transition-all duration-200 group-hover:shadow-md">
+                                    <DownloadOutlined />
+                                    <span class="text-sm font-medium">Download</span>
+                                </a> -->
                             </div>
                         </div>
                     </div>
@@ -222,11 +230,20 @@ onMounted(fetchRegulations);
                                         </span>
                                     </div>
                                 </div>
-                                <a :href="`/storage/${regulation.regulation_file}`" target="_blank"
+                                <!-- <a :href="`/storage/${regulation.regulation_file}`" target="_blank"
                                     class="flex items-center gap-2 px-4 py-2 bg-teal-50 text-teal-600 rounded-lg hover:bg-teal-100 transition-all duration-200 group-hover:shadow-md">
                                     <DownloadOutlined />
                                     <span class="text-sm font-medium">Download</span>
+                                </a> -->
+                                
+                                <a
+                                    :href="`/public/regulations/${regulation.id}/download`"
+                                    class="flex items-center gap-2 px-4 py-2 bg-teal-50 text-teal-600 rounded-lg hover:bg-teal-100 transition-all duration-200 group-hover:shadow-md"
+                                >
+                                    <DownloadOutlined />
+                                    <span class="text-sm font-medium">Download</span>
                                 </a>
+
                             </div>
                         </div>
                     </div>

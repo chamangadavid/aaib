@@ -226,6 +226,7 @@ Route::get('/get-public-videos', [VideoController::class, 'publicVideos']);
 
 Route::get('/public-documents/{id}/download', [DocumentController::class, 'publicDownload'])->name('public-documents.download');
 
+Route::get('/public/regulations/{id}/download', [NationalRegulationsController::class, 'publicDownload'])->name('public.regulations.download');
 
 
 Route::middleware('auth')->group(function () {
