@@ -29,29 +29,20 @@ class NewsController extends Controller
 
         return response()->json(['news' => $news]);
     }
-
+    
     // public function publicNewsIndex()
     // {
-    //     $news = News::latest()->get();
+    //     $news = News::latest()->get()->map(function ($item) {
+    //         if ($item->image) {
+    //             $item->image = asset('storage/' . $item->image);
+    //         }
+    //         return $item;
+    //     });
 
     //     return response()->json([
     //         'data' => $news
     //     ]);
     // }
-
-    public function publicNewsIndex()
-{
-    $news = News::latest()->get()->map(function ($item) {
-        if ($item->image) {
-            $item->image = asset('storage/' . $item->image);
-        }
-        return $item;
-    });
-
-    return response()->json([
-        'data' => $news
-    ]);
-}
 
     public function store(Request $request)
     {
@@ -129,6 +120,7 @@ class NewsController extends Controller
 
         return response()->json(['message' => 'Deleted']);
     }
+
     public function show($id)
     {
         $news = News::findOrFail($id);
@@ -138,23 +130,75 @@ class NewsController extends Controller
         ]);
     }
 
-    public function publicImage($id)
-    {
-        $news = News::findOrFail($id);
+    // public function publicImage($id)
+    // {
+    //     $news = News::findOrFail($id);
 
-        if (empty($news->image)) {
-            abort(404, 'News image not found.');
-        }
+    //     if (empty($news->image)) {
+    //         abort(404, 'News image not found.');
+    //     }
 
-        // Support paths stored with or without the "storage/" prefix.
-        $path = preg_replace('#^/?storage/#', '', $news->image);
+    //     // Support paths stored with or without the "storage/" prefix.
+    //     $path = preg_replace('#^/?storage/#', '', $news->image);
 
-        if (!Storage::disk('public')->exists($path)) {
-            abort(404, 'Image file not found in storage.');
-        }
+    //     if (!Storage::disk('public')->exists($path)) {
+    //         abort(404, 'Image file not found in storage.');
+    //     }
 
-        return Storage::disk('public')->response($path);
+    //     return Storage::disk('public')->response($path);
+    // }
+
+
+
+    
+public function publicNewsIndex()
+{
+    $news = News::latest()->get()->map(function ($item) {
+        return [
+            'id' => $item->id,
+            'title' => $item->title,
+            'date' => $item->date,
+            'category' => $item->category,
+            'summary' => $item->summary,
+            'author' => $item->author,
+            'image' => $item->image
+                ? url('/public/news/' . $item->id . '/image')
+                : null,
+        ];
+    });
+
+    return response()->json([
+        'data' => $news,
+    ]);
+}
+
+
+
+
+public function publicImage($id)
+{
+    $news = News::findOrFail($id);
+
+    if (empty($news->image)) {
+        abort(404, 'News image not found.');
     }
+
+    $path = preg_replace(
+        '#^/?storage/#',
+        '',
+        $news->image
+    );
+
+    if (!Storage::disk('public')->exists($path)) {
+        abort(404, 'Image file not found in storage.');
+    }
+
+    return Storage::disk('public')->response($path);
+}
+
+
+
+
 
 
 }

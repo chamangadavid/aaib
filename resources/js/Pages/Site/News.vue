@@ -22,25 +22,56 @@ const searchQuery = ref('');
 // =======================
 // FETCH NEWS FROM API
 // =======================
+
+
 const fetchNews = async () => {
     try {
         loading.value = true;
 
         const res = await axios.get('/public/news');
-        
-        news.value = res.data.data.map(item => ({
-            ...item,
-            image: item.image
-                ? `/public/news/${item.id}/image`
-                : '/assets/placeholder-news.jpg'
-        }));
 
+        news.value = (res.data.data || []).map(item => ({
+            ...item,
+            image: item.image || '/assets/placeholder-news.jpg',
+        }));
     } catch (error) {
         console.error('Error fetching news:', error);
     } finally {
         loading.value = false;
     }
 };
+
+
+const handleImageError = (event) => {
+    const img = event.target;
+
+    if (!img.dataset.fallbackApplied) {
+        img.dataset.fallbackApplied = 'true';
+        img.src = '/assets/placeholder-news.jpg';
+    } else {
+        img.style.display = 'none';
+    }
+};
+
+// const fetchNews = async () => {
+//     try {
+//         loading.value = true;
+
+//         const res = await axios.get('/public/news');
+        
+//         news.value = res.data.data.map(item => ({
+//             ...item,
+//             image: item.image
+//                 ? `/public/news/${item.id}/image`
+//                 : '/assets/placeholder-news.jpg'
+//         }));
+
+//     } catch (error) {
+//         console.error('Error fetching news:', error);
+//     } finally {
+//         loading.value = false;
+//     }
+// };
 
 onMounted(() => {
     fetchNews();

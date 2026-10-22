@@ -233,6 +233,13 @@ Route::get('/public/regulations/{id}/download', [NationalRegulationsController::
 
 Route::get('/public/presses/{id}/download', [PressController::class, 'publicDownload'])->name('public.presses.download');
 
+
+// Route::get('/public/news/{id}/image', [
+//     NewsController::class,
+//     'publicImage',
+// ])->name('public.news.image');
+
+
 Route::middleware('auth')->group(function () {
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -286,7 +293,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/presses/{id}', [PressController::class, 'update']); 
     Route::delete('/presses/{id}', [PressController::class, 'destroy']);
     Route::get('/presses/download/{id}', [PressController::class, 'download']);
-    
+
     Route::get('/public/presses/{id}/preview', [PressController::class,  'publicPreview'])->name('public.presses.preview');
 
     //announcements routes
