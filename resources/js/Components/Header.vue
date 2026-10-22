@@ -234,7 +234,7 @@ const handleDropdownClick = () => {
                     @mouseleave="hideDropdown"
                 >
                     <button class="px-3 py-1.5 text-sm text-white hover:text-teal-300 transition font-medium rounded-lg hover:bg-white/10 flex items-center gap-1">
-                        Accidents
+                        Accidents Reports
                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                         </svg>
@@ -246,20 +246,20 @@ const handleDropdownClick = () => {
                         @mouseenter="cancelHideDropdown"
                         @mouseleave="hideDropdown"
                     >
-                        <Link 
+                        <!-- <Link 
                             :href="route('accidentPage')"
                             class="block px-4 py-2 text-sm text-white hover:bg-teal-800/50 hover:text-teal-200 transition"
                             @click="handleDropdownClick"
                         >
                             All Completed Reports
-                        </Link>
+                        </Link> -->
                         
                         <Link 
                             :href="route('documentRepository')"
                             class="block px-4 py-2 text-sm text-white hover:bg-teal-800/50 hover:text-teal-200 transition"
                             @click="handleDropdownClick"
                         >
-                            Public Documents
+                            General documents
                         </Link>
                         <Link 
                             :href="route('nationalRegulation')"

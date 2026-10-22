@@ -204,7 +204,7 @@ onMounted(() => {
                             </button>
                         </div>
                         <p class="text-gray-600 mb-4">Found {{searchResults.reduce((total, result) => total +
-                            result.documents.length, 0) }} documents matching "{{ globalSearchTerm }}"</p>
+                            result.documents.length, 0)}} documents matching "{{ globalSearchTerm }}"</p>
                     </div>
 
                     <div v-if="searchResults.length > 0" class="space-y-6">
@@ -237,10 +237,10 @@ onMounted(() => {
                                                         doc.file_type?.toUpperCase() ||
                                                         'FILE' }}</span>
                                                     <span class="flex items-center gap-1">💾 {{ formatFileSize(doc.size)
-                                                        }}</span>
+                                                    }}</span>
                                                     <span class="flex items-center gap-1">📅 {{
                                                         formatDate(doc.created_at)
-                                                        }}</span>
+                                                    }}</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -249,11 +249,17 @@ onMounted(() => {
                                                 class="px-3 py-1 text-sm text-teal-600 hover:text-teal-700">
                                                 Browse folder
                                             </button>
-                                            <a :href="`/storage/${doc.file_path}`" target="_blank"
+                                            <a :href="`/public-documents/${doc.id}/download`"
                                                 class="inline-flex items-center gap-1 px-3 py-1 bg-teal-50 text-teal-600 rounded-lg hover:bg-teal-100 transition-colors">
                                                 <DownloadOutlined class="text-sm" />
                                                 <span class="text-sm">Download</span>
                                             </a>
+
+                                            <!-- <a :href="`/storage/${doc.file_path}`" target="_blank"
+                                                class="inline-flex items-center gap-1 px-3 py-1 bg-teal-50 text-teal-600 rounded-lg hover:bg-teal-100 transition-colors">
+                                                <DownloadOutlined class="text-sm" />
+                                                <span class="text-sm">Download</span>
+                                            </a> -->
                                         </div>
                                     </div>
                                 </div>
@@ -386,17 +392,22 @@ onMounted(() => {
                                                     ||
                                                     'FILE' }}</span>
                                                 <span class="flex items-center gap-1">💾 {{ formatFileSize(doc.size)
-                                                    }}</span>
+                                                }}</span>
                                                 <span class="flex items-center gap-1">📅 {{ formatDate(doc.created_at)
-                                                    }}</span>
+                                                }}</span>
                                             </div>
                                         </div>
                                     </div>
-                                    <a :href="`/storage/${doc.file_path}`" target="_blank"
+                                    <a :href="`/public-documents/${doc.id}/download`"
+                                        class="inline-flex items-center gap-1 px-3 py-1 bg-teal-50 text-teal-600 rounded-lg hover:bg-teal-100 transition-colors">
+                                        <DownloadOutlined class="text-sm" />
+                                        <span class="text-sm">Download</span>
+                                    </a>
+                                    <!-- <a :href="`/storage/${doc.file_path}`" target="_blank"
                                         class="inline-flex items-center gap-2 px-4 py-2 bg-teal-50 text-teal-600 rounded-lg hover:bg-teal-100 transition-all duration-200 group-hover:shadow-sm flex-shrink-0">
                                         <DownloadOutlined />
                                         <span class="text-sm font-medium">Download</span>
-                                    </a>
+                                    </a> -->
                                 </div>
                             </div>
                         </div>

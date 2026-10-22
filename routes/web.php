@@ -211,6 +211,7 @@ Route::get('/public/news', [NewsController::class, 'publicNewsIndex']);
 Route::get('/public/regulations', [NationalRegulationsController::class, 'publicIndex']);
 Route::get('/all-news/{id}', [NewsController::class, 'show']);
 Route::get('/public-documents/folders', [DocumentController::class, 'Publicindex']);
+
 Route::post('/report-accident', [AccidentReportController::class, 'store']);
 Route::get('/public-accident-reports', [AccidentReportController::class, 'publicReports']);
 Route::get('/search-investigations', [AccidentReportController::class, 'search'])->name('searchInvestigations');
@@ -219,6 +220,9 @@ Route::get('/public-members', [TeamController::class, 'publicMember']);
 Route::get('/all-jobs-details/{job}', [JobController::class, 'details']);
 Route::get('/all-search-investigations-details/{result}', [AccidentReportController::class, 'investigationDetails']);
 Route::get('/get-public-videos', [VideoController::class, 'publicVideos']);
+
+
+Route::get('/public-documents/{id}/download', [DocumentController::class, 'publicDownload'])->name('public-documents.download');
 
 
 

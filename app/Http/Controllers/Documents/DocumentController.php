@@ -99,41 +99,59 @@ class DocumentController extends Controller
     }
 
     // Download document
-public function download($id)
-{
-    $document = Document::findOrFail($id);
+    public function download($id)
+    {
+        $document = Document::findOrFail($id);
 
-    $path = $document->file_path;
+        $path = $document->file_path;
 
-    if (!Storage::disk('public')->exists($path)) {
-        abort(404, 'Document file not found.');
+        if (!Storage::disk('public')->exists($path)) {
+            abort(404, 'Document file not found.');
+        }
+
+        return Storage::disk('public')->download(
+            $path,
+            $document->name
+        );
     }
 
-    return Storage::disk('public')->download(
-        $path,
-        $document->name
-    );
-}
+    // Preview document
+    public function preview($id)
+    {
+        $document = Document::findOrFail($id);
 
-// Preview document
-public function preview($id)
-{
-    $document = Document::findOrFail($id);
+        $path = $document->file_path;
 
-    $path = $document->file_path;
+        if (!Storage::disk('public')->exists($path)) {
+            abort(404, 'Document file not found.');
+        }
 
-    if (!Storage::disk('public')->exists($path)) {
-        abort(404, 'Document file not found.');
+        return response()->file(
+            Storage::disk('public')->path($path),
+            [
+                'Content-Disposition' => 'inline; filename="' .
+                    basename($document->name) . '"',
+            ]
+        );
     }
 
-    return response()->file(
-        Storage::disk('public')->path($path),
-        [
-            'Content-Disposition' => 'inline; filename="' .
-                basename($document->name) . '"',
-        ]
-    );
-}
+    public function publicDownload($id)
+    {
+        // Find the document using the same model
+        // that your existing Publicindex() method uses.
+        $document = Document::findOrFail($id);
+
+        $path = $document->file_path;
+
+        if (!Storage::disk('public')->exists($path)) {
+            abort(404, 'Document file not found.');
+        }
+
+        return Storage::disk('public')->download(
+            $path,
+            $document->name
+        );
+    }
 
 
     
