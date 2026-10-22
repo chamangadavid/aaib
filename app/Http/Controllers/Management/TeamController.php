@@ -28,6 +28,23 @@ class TeamController extends Controller
         return response()->json(['members' => $members]);
     }
 
+    public function publicMemberImage($id)
+    {
+        $member = Team::findOrFail($id);
+
+        if (empty($member->image)) {
+            abort(404, 'Team member image not found.');
+        }
+
+        $path = $member->image;
+
+        if (!Storage::disk('public')->exists($path)) {
+            abort(404, 'Image file not found in storage.');
+        }
+
+        return Storage::disk('public')->response($path);
+    }
+
 
     public function store(Request $request)
     {

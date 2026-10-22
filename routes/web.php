@@ -217,6 +217,8 @@ Route::get('/public-accident-reports', [AccidentReportController::class, 'public
 Route::get('/search-investigations', [AccidentReportController::class, 'search'])->name('searchInvestigations');
 Route::get('/jobs/active', [JobController::class, 'getActiveJobs']);
 Route::get('/public-members', [TeamController::class, 'publicMember']);
+Route::get('/public-members/{id}/image', [TeamController::class, 'publicMemberImage'])->name('public-members.image');
+
 Route::get('/all-jobs-details/{job}', [JobController::class, 'details']);
 Route::get('/all-search-investigations-details/{result}', [AccidentReportController::class, 'investigationDetails']);
 Route::get('/get-public-videos', [VideoController::class, 'publicVideos']);

@@ -1,24 +1,31 @@
 <!-- resources/js/Pages/Site/ManagementTeamDetails.vue -->
+
 <script setup>
-import PageLayout from '@/Components/PageLayout.vue';
-import { onMounted } from 'vue';
+import { computed, onMounted } from 'vue';
 import { router } from '@inertiajs/vue3';
+import PageLayout from '@/Components/PageLayout.vue';
 
 const props = defineProps({
-    member: Object
+    member: {
+        type: Object,
+        required: true,
+    },
+});
+
+// Use the Laravel image route instead of /storage/...
+const imageUrl = computed(() => {
+    return props.member?.image && props.member?.id
+        ? `/public-members/${props.member.id}/image`
+        : null;
 });
 
 onMounted(() => {
-    // Smooth scroll to top when page loads
     window.scrollTo({ top: 0, behavior: 'smooth' });
 });
-
-
 
 const goBack = () => {
     router.visit('/management-team');
 };
-
 </script>
 
 <template>
@@ -48,7 +55,7 @@ const goBack = () => {
                             <div class="flex justify-center">
                                 <div class="relative">
                                     <div class="absolute inset-0 bg-white rounded-full opacity-20 scale-110"></div>
-                                    <img v-if="member.image" :src="`/storage/${member.image}`" :alt="member.fullname"
+                                    <img v-if="imageUrl" :src="imageUrl" :alt="member.fullname"
                                         class="w-32 h-32 md:w-40 md:h-40 rounded-full object-cover border-4 border-white shadow-xl" />
                                     <div v-else
                                         class="w-32 h-32 md:w-40 md:h-40 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center border-4 border-white shadow-xl">

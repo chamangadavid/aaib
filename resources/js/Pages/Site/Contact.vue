@@ -123,7 +123,7 @@ const submitForm = async () => {
                             <h3 class="text-gray-900 font-semibold mb-1 text-lg">Phone Numbers</h3>
                             <p class="text-gray-600 text-sm">
                                 <span class="font-medium">Main:</span> +260 211 225623<br>
-                                <span class="font-medium">Emergency:</span> +260 977 123456
+                                <span class="font-medium">Emergency:</span> +260 950029469
                             </p>
                         </div>
                     </div>
@@ -143,7 +143,7 @@ const submitForm = async () => {
                                 <span class="font-medium">General Inquiries:</span><br>
                                 <a href="mailto:info@aaib.org.zm" class="text-teal-600 hover:text-teal-700 transition-colors">info@aaib.org.zm</a><br>
                                 <span class="font-medium">Reports & Investigations:</span><br>
-                                <a href="mailto:reports@aaib.gov.zm" class="text-teal-600 hover:text-teal-700 transition-colors">reports@aaib.gov.zm</a>
+                                <a href="mailto:reports@aaib.org.zm" class="text-teal-600 hover:text-teal-700 transition-colors">reports@aaib.org.zm</a>
                             </p>
                         </div>
                     </div>

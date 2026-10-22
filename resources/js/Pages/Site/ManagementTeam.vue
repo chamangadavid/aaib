@@ -19,12 +19,22 @@ const fetchTeam = async () => {
         loading.value = true;
         const response = await axios.get('/public-members');
 
+        // team.value = response.data.members.map(member => ({
+        //     id: member.id, 
+        //     name: member.fullname,
+        //     title: member.position,
+        //     bio: member.content,
+        //     image: member.image
+        // }));
+
         team.value = response.data.members.map(member => ({
-            id: member.id, 
+            id: member.id,
             name: member.fullname,
             title: member.position,
             bio: member.content,
             image: member.image
+                ? `/public-members/${member.id}/image`
+                : null
         }));
 
     } catch (error) {
@@ -81,8 +91,9 @@ const goToDetails = (member) => {
                     class="bg-gray-50 rounded-xl p-6 border border-gray-200 text-center cursor-pointer hover:shadow-lg transition">
                     <div
                         class="w-32 h-32 rounded-full mx-auto mb-4 flex items-center justify-center overflow-hidden border">
-                        <img v-if="member.image" :src="`/storage/${member.image}`" alt="Profile"
+                           <img v-if="member.image" :src="member.image" :alt="member.name"
                             class="w-full h-full object-cover" />
+
                         <span v-else class="text-4xl text-white font-bold">
                             {{ member.name.charAt(0) }}
                         </span>
