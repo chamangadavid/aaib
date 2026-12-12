@@ -22,28 +22,70 @@ class TeamController extends Controller
         return response()->json(['members' => $members]);
     }
 
+    // public function publicMember()
+    // {
+    //     $members = Team::orderBy('created_at', 'desc')->get();
+    //     return response()->json(['members' => $members]);
+    // }
+
     public function publicMember()
-    {
-        $members = Team::orderBy('created_at', 'desc')->get();
-        return response()->json(['members' => $members]);
+{
+    $members = Team::latest()
+        ->get()
+        ->map(function ($member) {
+            return [
+                'id' => $member->id,
+                'fullname' => $member->fullname,
+                'position' => $member->position,
+                'content' => $member->content,
+                'image' => $member->image,
+                'image_url' => $member->image_url,
+            ];
+        });
+
+    return response()->json([
+        'members' => $members
+    ]);
+}
+
+
+public function publicMemberImage($id)
+{
+    $member = Team::findOrFail($id);
+
+    if (!$member->image) {
+        abort(404, 'Team member image not found.');
     }
 
-    public function publicMemberImage($id)
-    {
-        $member = Team::findOrFail($id);
+    $path = str_replace('\\', '/', $member->image);
+    $path = ltrim($path, '/');
 
-        if (empty($member->image)) {
-            abort(404, 'Team member image not found.');
-        }
+    // Remove accidental storage prefixes.
+    $path = preg_replace('#^(public/)?storage/#i', '', $path);
 
-        $path = $member->image;
-
-        if (!Storage::disk('public')->exists($path)) {
-            abort(404, 'Image file not found in storage.');
-        }
-
-        return Storage::disk('public')->response($path);
+    if (!Storage::disk('public')->exists($path)) {
+        abort(404, 'Image file not found in storage.');
     }
+
+    return Storage::disk('public')->response($path);
+}
+
+    // public function publicMemberImage($id)
+    // {
+    //     $member = Team::findOrFail($id);
+
+    //     if (empty($member->image)) {
+    //         abort(404, 'Team member image not found.');
+    //     }
+
+    //     $path = $member->image;
+
+    //     if (!Storage::disk('public')->exists($path)) {
+    //         abort(404, 'Image file not found in storage.');
+    //     }
+
+    //     return Storage::disk('public')->response($path);
+    // }
 
 
     public function store(Request $request)

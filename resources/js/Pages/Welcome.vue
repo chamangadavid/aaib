@@ -13,6 +13,12 @@ import PartnersSlider from '@/Components/PartnersSlider.vue';
 defineProps({
     canLogin: Boolean,
     canRegister: Boolean,
+
+     heroImages: {
+        type: Array,
+        default: () => []
+    }
+
 });
 </script>
 
@@ -21,7 +27,8 @@ defineProps({
 
     <div class="min-h-screen relative overflow-x-hidden">
         <!-- Sliding Background with Particles -->
-        <SlidingBackground />
+         <SlidingBackground :images="heroImages" />
+        <!-- <SlidingBackground /> -->
 
         <!-- Content Container -->
         <div class="relative z-10 flex flex-col min-h-screen">

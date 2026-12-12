@@ -1,3 +1,4 @@
+
 <!-- resources/js/Pages/MyAAIB/News/ViewNews.vue -->
 <script setup>
 import { computed } from 'vue';
@@ -12,11 +13,7 @@ const props = defineProps({
 const emit = defineEmits(['update:open']);
 
 const imageUrl = computed(() => {
-    if (!props.news?.id || !props.news?.image) {
-        return null;
-    }
-
-    return `/public/news/${props.news.id}/image`;
+    return props.news?.image_url || null;
 });
 
 const formatDate = (date) => {
@@ -35,15 +32,32 @@ const closeModal = () => {
 </script>
 
 <template>
-    <Modal :open="open" title="View News" @cancel="closeModal" :footer="null" :width="1200" :maskClosable="true"
-        destroy-on-close>
+    <Modal
+        :open="open"
+        title="View News"
+        @cancel="closeModal"
+        :footer="null"
+        :width="1200"
+        :maskClosable="true"
+        destroy-on-close
+    >
         <div v-if="news" class="space-y-4">
 
             <!-- News Image -->
-            <div v-if="imageUrl" class="overflow-hidden rounded-lg bg-gray-100">
-                <img :src="imageUrl" :alt="news.title || 'News image'" class="w-full h-64 object-cover" @error="(e) => {
-                    e.target.style.display = 'none';
-                }" />
+            <div
+                v-if="imageUrl"
+                class="overflow-hidden rounded-lg bg-gray-100"
+            >
+                <img
+                    :src="imageUrl"
+                    :alt="news.title || 'News image'"
+                    class="w-full h-72 object-cover"
+                    @error="(e) => e.target.style.display = 'none'"
+                />
+            </div>
+
+            <div v-else class="bg-gray-50 rounded-lg p-8 text-center text-gray-400">
+                No image available
             </div>
 
             <!-- Title -->
@@ -63,7 +77,10 @@ const closeModal = () => {
                     📖 {{ news.read_time }}
                 </span>
 
-                <span v-if="news.featured" class="px-2 py-1 bg-green-100 text-green-700 rounded">
+                <span
+                    v-if="news.featured"
+                    class="px-2 py-1 bg-green-100 text-green-700 rounded"
+                >
                     Featured
                 </span>
             </div>
@@ -76,13 +93,11 @@ const closeModal = () => {
             </div>
 
             <!-- Summary -->
-            <div v-if="news.summary" class="text-gray-700 leading-relaxed whitespace-pre-line">
+            <div
+                v-if="news.summary"
+                class="text-gray-700 leading-relaxed whitespace-pre-line"
+            >
                 {{ news.summary }}
-            </div>
-
-            <!-- Empty image notice -->
-            <div v-if="!news.image" class="text-sm text-gray-400">
-                No image uploaded for this news article.
             </div>
 
         </div>

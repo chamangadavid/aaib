@@ -50,8 +50,11 @@ import {
   FallOutlined,
   UserAddOutlined
 } from '@ant-design/icons-vue'
-import { Head } from '@inertiajs/vue3';
-import { ref, computed } from 'vue';
+import { Head, usePage,router } from '@inertiajs/vue3';
+import { ref, computed, onMounted } from 'vue';
+import { Modal, Button } from 'ant-design-vue';   // add these
+
+
 import Card from "@/Components/Auth/Card.vue";
 import StartsCards from '@/Components/StartsCards.vue';
 import PieChart from '@/Components/PieChart.vue';
@@ -66,6 +69,57 @@ const props = defineProps({
   canViewDashboard: Boolean,
   canViewAnalytics: Boolean,
 });
+
+// Access shared Inertia props
+//const page = usePage();
+
+// Unread contact messages count
+//const unreadContacts = computed(() => page.props.unreadContacts ?? 0);
+
+
+// Grab the shared prop
+const page = usePage();
+const unreadCount = computed(() => page.props.unreadContacts ?? 0);
+
+// Modal state
+const showContactAlert = ref(false);
+
+onMounted(() => {
+  // Only show once per session (optional)
+  const dismissed = sessionStorage.getItem('contactAlertDismissed');
+  if (unreadCount.value > 0 && dismissed !== 'true') {
+    // slight delay so it doesn't flash instantly on load
+    setTimeout(() => {
+      showContactAlert.value = true;
+    }, 800);
+  }
+});
+
+const goToContacts = () => {
+  showContactAlert.value = false;
+  sessionStorage.setItem('contactAlertDismissed', 'true');
+  router.visit(route('contact.index')); // adjust route name
+};
+
+const dismissAlert = () => {
+  showContactAlert.value = false;
+  sessionStorage.setItem('contactAlertDismissed', 'true');
+};
+
+const markAllRead = async () => {
+  await fetch(route('contacts.markAllAsRead'), {
+    method: 'POST',
+    headers: {
+      'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content,
+      'Content-Type': 'application/json',
+    },
+  });
+  showContactAlert.value = false;
+  router.reload({ only: ['unreadContacts'] });
+};
+
+
+
 
 const activeKey = ref('1');
 
@@ -98,6 +152,50 @@ const chartInsights = computed(() => {
 
   <Head title="Dashboard" />
   <AuthenticatedLayout>
+
+    <!-- Contact Message Popup Alert -->
+<a-modal
+  v-model:open="showContactAlert"
+  :footer="null"
+  :closable="false"
+  :mask-closable="true"
+  centered
+  width="460px"
+  @cancel="dismissAlert"
+>
+  <div class="p-2 text-center">
+    <div class="mx-auto w-16 h-16 rounded-full bg-teal-100 dark:bg-teal-900/50 flex items-center justify-center mb-4">
+      <MailOutlined class="text-teal-600 dark:text-teal-400 text-3xl" />
+    </div>
+
+    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">
+      New Contact {{ unreadCount === 1 ? 'Message' : 'Messages' }}
+    </h3>
+
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-6">
+      You have
+      <span class="font-bold text-teal-600 dark:text-teal-400">{{ unreadCount }}</span>
+      unread contact {{ unreadCount === 1 ? 'message' : 'messages' }} waiting for your review.
+    </p>
+
+    <div class="flex flex-col gap-2">
+      <a-button type="primary" size="large" block @click="goToContacts"
+        class="!bg-teal-600 hover:!bg-teal-700 !border-teal-600">
+        <template #icon><CheckCircleOutlined /></template>
+        View Messages
+      </a-button>
+      <a-button size="large" block @click="markAllRead">
+        Mark All as Read
+      </a-button>
+      <a-button type="text" block @click="dismissAlert" class="!text-gray-500">
+        Remind me later
+      </a-button>
+    </div>
+  </div>
+</a-modal>
+
+
+
     <template #header>
       <div class="flex justify-between items-center">
         <div>
@@ -161,6 +259,13 @@ const chartInsights = computed(() => {
                           </template>
                         </Card>
 
+                         <Card title="Hero profile image" v-if="can('manage staff access control')"
+                          subTitle="Update, edit and delete of the Hero section background" routeName="hero-section.index">
+                          <template #icon>
+                            <SettingOutlined style="font-size: 24px; color: #14b8a6;" />
+                          </template>
+                        </Card>
+
                         <Card title="Accidents Management" v-if="can('manage all accidents')"
                           subTitle="Create, edit & delete all accidents" routeName="accidents.index">
                           <template #icon>
@@ -195,13 +300,16 @@ const chartInsights = computed(() => {
                             <QuestionCircleOutlined style="font-size: 24px; color: #14b8a6;" />
                           </template>
                         </Card>
-
-                        <Card title="Contacts Management" v-if="can('manage contact us')"
-                          subTitle="Create, edit & delete Contact messages" routeName="contact.index">
-                          <template #icon>
+                        
+                         <Card title="Contacts Management Deezo" v-if="can('manage contact us')"
+                            subTitle="Create, edit & delete Contact messages"
+                            routeName="contact.index">
+                        <template #icon>
+                          <a-badge :count="unreadCount" :offset="[10, -5]">
                             <PhoneFilled style="font-size: 24px; color: #14b8a6;" />
-                          </template>
-                        </Card>
+                          </a-badge>
+                        </template>
+                      </Card>
 
                         <Card title="News Management" v-if="can('manage all latest news')"
                           subTitle="Create, edit & delete latest news" routeName="news.index">
@@ -258,6 +366,7 @@ const chartInsights = computed(() => {
                             <UserAddOutlined style="font-size: 24px; color: #14b8a6;" />
                           </template>
                         </Card>
+
                       </div>
                     </div>
                   </a-tab-pane>

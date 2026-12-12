@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use Illuminate\Http\Request;
+use App\Models\Contacts\Contact;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -44,6 +45,13 @@ class HandleInertiaRequests extends Middleware
                 ? $request->user()->getAllPermissions()->pluck('name')
                 : [],
             ],
+
+             // Unread contact messages count
+            // Only users with manage contact us permission can see the count
+            'unreadContacts' => fn () =>
+                $request->user() && $request->user()->can('manage contact us')
+                    ? Contact::where('is_read', false)->count()
+                    : 0,
         ];
     }
 }

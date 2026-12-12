@@ -1,3 +1,4 @@
+<!-- resources\js\Pages\MyAAIB\News\Index.vue -->
 <script setup>
 import { ref, onMounted, h, computed } from 'vue';
 import { Head } from '@inertiajs/vue3';

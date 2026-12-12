@@ -16,7 +16,14 @@ class Contact extends Model
         'name',
         'email',
         'subject',
-        'message'
+        'message',
+        'is_read', 
+        'read_at',
+    ];
+
+    protected $casts = [
+        'is_read' => 'boolean',
+        'read_at' => 'datetime',
     ];
 
     protected static function booted()

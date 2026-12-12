@@ -78,20 +78,38 @@ const columns = computed(() => {
     const baseColumns = [
         {
             title: 'Profile',
-            dataIndex: 'image',
+            dataIndex: 'image_url',
             key: 'image',
             width: isMobile.value ? '70px' : '80px',
+
             customRender: ({ record }) => {
                 return h('div', { class: 'flex justify-center' }, [
                     h(Avatar, {
-                        src: record.image ? `/storage/${record.image}` : null,
-                        icon: !record.image ? h(UserOutlined) : null,
+                        src: record.image_url || undefined,
+                        icon: !record.image_url ? h(UserOutlined) : null,
                         size: isMobile.value ? 32 : 40,
                         style: { backgroundColor: '#14b8a6' }
                     })
                 ]);
             }
         },
+
+        // {
+        //     title: 'Profile',
+        //     dataIndex: 'image',
+        //     key: 'image',
+        //     width: isMobile.value ? '70px' : '80px',
+        //     customRender: ({ record }) => {
+        //         return h('div', { class: 'flex justify-center' }, [
+        //             h(Avatar, {
+        //                 src: record.image_url || null,
+        //                 icon: !record.image ? h(UserOutlined) : null,
+        //                 size: isMobile.value ? 32 : 40,
+        //                 style: { backgroundColor: '#14b8a6' }
+        //             })
+        //         ]);
+        //     }
+        // },
         {
             title: 'Full Name',
             dataIndex: 'fullname',

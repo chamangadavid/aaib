@@ -19,6 +19,18 @@ class Team extends Model
         'image'
     ];
 
+     protected $appends = ['image_url'];
+
+    /**
+     * Get the public image URL.
+     */
+    public function getImageUrlAttribute(): ?string
+    {
+        return $this->image
+            ? route('public-members.image', $this->id)
+            : null;
+    }
+    
     //Trail Audit
    protected static function booted()
    {

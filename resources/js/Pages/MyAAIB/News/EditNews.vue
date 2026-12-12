@@ -45,27 +45,61 @@ const categories = [
 ];
 
 // load data properly
-watch(() => props.news, (val) => {
-    if (val) {
-        form.value = {
-            id: val.id, 
-            title: val.title,
-            date: val.date ? dayjs(val.date) : null,
-            category: val.category,
-            summary: val.summary,
-            author: val.author,
-            image: null,
-            featured: val.featured ? true : false,
-            read_time: val.read_time
-        };
 
-        imagePreview.value = val.image ? `/storage/${val.image}` : null;
-    }
-}, { immediate: true });
+watch(
+    () => [props.news, props.open],
+    ([val, isOpen]) => {
+        if (val && isOpen) {
+            form.value = {
+                id: val.id,
+                title: val.title || '',
+                date: val.date ? dayjs(val.date) : null,
+                category: val.category || '',
+                summary: val.summary || '',
+                author: val.author || '',
+                image: null,
+                featured: !!val.featured,
+                read_time: val.read_time || ''
+            };
+
+            // Use the URL supplied by the Laravel model
+            imagePreview.value = val.image_url || null;
+        }
+    },
+    { immediate: true }
+);
+
+
+// watch(() => props.news, (val) => {
+//     if (val) {
+//         form.value = {
+//             id: val.id, 
+//             title: val.title,
+//             date: val.date ? dayjs(val.date) : null,
+//             category: val.category,
+//             summary: val.summary,
+//             author: val.author,
+//             image: null,
+//             featured: val.featured ? true : false,
+//             read_time: val.read_time
+//         };
+
+//         imagePreview.value = val.image_url || null;
+//     }
+// }, { immediate: true });
 
 // file change
+// const handleFileChange = (info) => {
+//     const file = info.file.originFileObj;
+//     form.value.image = file;
+//     imagePreview.value = URL.createObjectURL(file);
+// };
+
 const handleFileChange = (info) => {
     const file = info.file.originFileObj;
+
+    if (!file) return;
+
     form.value.image = file;
     imagePreview.value = URL.createObjectURL(file);
 };
@@ -132,9 +166,18 @@ const update = async () => {
 
 
             <!-- IMAGE PREVIEW -->
-            <div v-if="imagePreview" class="mb-2">
+            <!-- <div v-if="imagePreview" class="mb-2">
                 <img :src="imagePreview" class="w-full h-48 object-cover rounded-lg border" />
-            </div> <br/><br/>
+            </div> <br/><br/> -->
+
+            <div v-if="imagePreview" class="mb-2">
+    <img
+        :src="imagePreview"
+        :alt="form.title || 'News image'"
+        class="w-full h-48 object-cover rounded-lg border"
+        @error="(e) => e.target.style.display = 'none'"
+    />
+</div>
 
             <!-- FILE UPLOAD -->
             <Upload :before-upload="() => false" @change="handleFileChange" max-count="1">

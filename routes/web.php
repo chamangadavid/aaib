@@ -10,6 +10,7 @@ use App\Http\Controllers\Documents\DocumentController;
 use App\Http\Controllers\Documents\PrivateDocumentController;
 use App\Http\Controllers\Videos\VideoController;
 use App\Http\Controllers\Faqs\FaqController;
+use App\Http\Controllers\HeroSectionController;
 use App\Http\Controllers\Incident\IncidentsController;
 use App\Http\Controllers\Investigation\InvestigationsController;
 use App\Http\Controllers\Jobs\JobController;
@@ -30,6 +31,7 @@ use App\Models\Jobs\Job;
 use App\Models\Management\Team;
 use App\Models\Regulation\NationalRegulations;
 use App\Models\User;
+use App\Models\HeroSection;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
@@ -42,47 +44,42 @@ use Inertia\Inertia;
 */
 
 Route::get('/', function () {
+
+    $heroImages = HeroSection::where('is_active', true)
+        ->orderBy('sort_order', 'asc')
+        ->orderBy('created_at', 'asc')
+        ->get()
+        ->map(function ($hero) {
+            return [
+                'id' => $hero->id,
+                'title' => $hero->title,
+                'alt_text' => $hero->alt_text,
+                'description' => $hero->description,
+                'image' => $hero->image_url,
+            ];
+        });
+
     return Inertia::render('Welcome', [
         'canLogin' => Route::has('login'),
         'canRegister' => Route::has('register'),
         'laravelVersion' => Application::VERSION,
         'phpVersion' => PHP_VERSION,
+
+        // Published Hero Section images
+        'heroImages' => $heroImages,
     ]);
 });
 
-// Route::get('/dashboard', function () {
-//     return Inertia::render('Dashboard');
-// })
-// ->middleware(['auth', 'verified'])
-// ->name('dashboard');
 
-// Route::get('/dashboard', function () {
-
-//     $statusCounts = AccidentReport::select('status', DB::raw('count(*) as total'))
-//         ->groupBy('status')
-//         ->pluck('total', 'status');
-
-//     return Inertia::render('Dashboard', [
-//         'stats' => [
-//             'users' => User::count(),
-//             'accidents' => AccidentReport::count(),
-//             'jobs' => Job::count(),
-//             'contacts' => Contact::count(),
-//         ],
-
-//         'charts' => [
-//             'statusLabels' => $statusCounts->keys(),
-//             'statusData' => $statusCounts->values(),
-//         ],
-
-//         // Permissions
-//         'canViewDashboard' => auth()->user()->can('view dashboard'),
-//         'canViewAnalytics' => auth()->user()->can('view analytics'),
+// Route::get('/', function () {
+//     return Inertia::render('Welcome', [
+//         'canLogin' => Route::has('login'),
+//         'canRegister' => Route::has('register'),
+//         'laravelVersion' => Application::VERSION,
+//         'phpVersion' => PHP_VERSION,
 //     ]);
+// });
 
-// })
-// ->middleware(['auth', 'verified'])
-// ->name('dashboard');
 
 Route::get('/dashboard', function () {
       $statusCounts = AccidentReport::select('status', DB::raw('count(*) as total'))
@@ -260,8 +257,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/staff-roles', [StaffsController::class, 'staffRoles'])->name('staff.index');
     Route::post('/add-users', [StaffsController::class, 'store']);
     Route::get('/get-staff-roles', [RolePermissionController::class, 'staffRoles']);
-     Route::get('/search-users', [UserSearchController::class, 'search'])->name('users.search');
-     Route::get('/users/{user}', [UserSearchController::class, 'show'])->name('users.show');
+    Route::get('/search-users', [UserSearchController::class, 'search'])->name('users.search');
+    Route::get('/users/{user}', [UserSearchController::class, 'show'])->name('users.show');
+
+
+     Route::get('/hero-section', [HeroSectionController::class, 'index'])->name('hero-section.index');
+    Route::post('/admin/hero-section', [HeroSectionController::class, 'store'])->name('hero-section.store');
+
+    Route::post('/admin/hero-section/{heroSection}', [HeroSectionController::class, 'update'])->name('hero-section.update');
+
+    Route::delete('/admin/hero-section/{heroSection}', [HeroSectionController::class, 'destroy'])->name('hero-section.destroy');
+
 
 
 
@@ -275,8 +281,11 @@ Route::middleware('auth')->group(function () {
     //contact routes
     Route::get('/contact-messages', [ContactController::class, 'ContactUs'])->name('contact.index');
     Route::get('/contacts', [ContactController::class, 'index']);
+    Route::post('/contacts/{id}/mark-as-read', [ContactController::class, 'markAsRead'])->name('contacts.markAsRead');
+    Route::post('/contacts/mark-all-as-read', [ContactController::class, 'markAllAsRead'])->name('contacts.markAllAsRead');
     Route::delete('/contacts/{id}', [ContactController::class, 'destroy']);
     
+
     //FAQs routes
     Route::get('/faqs', [JobController::class, 'GetFaqs'])->name('faq.index');
     Route::get('/all-faqs', [FaqController::class, 'index']);        

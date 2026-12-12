@@ -17,32 +17,45 @@ const loading = ref(true);
 const fetchTeam = async () => {
     try {
         loading.value = true;
+
         const response = await axios.get('/public-members');
 
-        // team.value = response.data.members.map(member => ({
-        //     id: member.id, 
-        //     name: member.fullname,
-        //     title: member.position,
-        //     bio: member.content,
-        //     image: member.image
-        // }));
-
-        team.value = response.data.members.map(member => ({
+        team.value = (response.data.members || []).map(member => ({
             id: member.id,
             name: member.fullname,
             title: member.position,
             bio: member.content,
-            image: member.image
-                ? `/public-members/${member.id}/image`
-                : null
+            image: member.image_url || null
         }));
 
     } catch (error) {
-        console.error('Failed to fetch team members', error);
+        console.error('Failed to fetch team members:', error);
     } finally {
         loading.value = false;
     }
 };
+
+// const fetchTeam = async () => {
+//     try {
+//         loading.value = true;
+//         const response = await axios.get('/public-members');
+
+//         team.value = response.data.members.map(member => ({
+//             id: member.id,
+//             name: member.fullname,
+//             title: member.position,
+//             bio: member.content,
+//             image: member.image
+//                 ? `/public-members/${member.id}/image`
+//                 : null
+//         }));
+
+//     } catch (error) {
+//         console.error('Failed to fetch team members', error);
+//     } finally {
+//         loading.value = false;
+//     }
+// };
 
 onMounted(() => {
     fetchTeam();
@@ -89,7 +102,26 @@ const goToDetails = (member) => {
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                    <div v-for="member in team" :key="member.id" @click="goToDetails(member)"
                     class="bg-gray-50 rounded-xl p-6 border border-gray-200 text-center cursor-pointer hover:shadow-lg transition">
+
                     <div
+    class="w-32 h-32 rounded-full mx-auto mb-4 flex items-center justify-center overflow-hidden border bg-gray-200"
+>
+    <img
+        v-if="member.image"
+        :src="member.image"
+        :alt="member.name"
+        class="w-full h-full object-cover"
+        @error="(e) => {
+            e.target.style.display = 'none';
+        }"
+    />
+
+    <span v-if="!member.image" class="text-4xl text-gray-500 font-bold">
+        {{ member.name?.charAt(0) }}
+    </span>
+</div>
+
+                    <!-- <div
                         class="w-32 h-32 rounded-full mx-auto mb-4 flex items-center justify-center overflow-hidden border">
                            <img v-if="member.image" :src="member.image" :alt="member.name"
                             class="w-full h-full object-cover" />
@@ -97,7 +129,8 @@ const goToDetails = (member) => {
                         <span v-else class="text-4xl text-white font-bold">
                             {{ member.name.charAt(0) }}
                         </span>
-                    </div>
+                    </div> -->
+
                     <h3 class="text-xl font-bold text-gray-900 mb-2">{{ member.name }}</h3>
                     <p class="text-teal-600 font-semibold mb-2">{{ member.title }}</p>
                     <!-- <p class="text-gray-600 text-sm">

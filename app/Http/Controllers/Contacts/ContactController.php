@@ -33,15 +33,41 @@ class ContactController extends Controller
         ]);
 
         // Send email to admin
-        $adminEmails = config('mail.admin_addresses.aaib'); // 'umoyoprintex@gmail.com'
-        if ($adminEmails) {
-            Mail::to($adminEmails)->send(new ContactFormMail($contact->toArray()));
-        }
+        // $adminEmails = config('mail.admin_addresses.aaib'); 
+        // if ($adminEmails) {
+        //     Mail::to($adminEmails)->send(new ContactFormMail($contact->toArray()));
+        // }
 
         return response()->json([
             'success' => true,
             'message' => 'Message sent successfully'
         ]);
+    }
+
+    // public function index(Request $request)
+    // {
+    //     $query = Contact::query();
+
+    //     if ($search = $request->get('search')) {
+    //         $query->where(function ($q) use ($search) {
+    //             $q->where('name', 'like', "%{$search}%")
+    //             ->orWhere('email', 'like', "%{$search}%")
+    //             ->orWhere('subject', 'like', "%{$search}%")
+    //             ->orWhere('message', 'like', "%{$search}%");
+    //         });
+    //     }
+
+    //     $contacts = $query->orderBy('created_at', 'desc')->get();
+
+    //     return response()->json(['contacts' => $contacts]);
+    // }
+  
+    public function destroy($id)
+    {
+        $contact = Contact::findOrFail($id);
+        $contact->delete();
+
+        return response()->json(['success' => true, 'message' => 'Contact deleted successfully']);
     }
 
     public function index(Request $request)
@@ -57,18 +83,56 @@ class ContactController extends Controller
             });
         }
 
-        $contacts = $query->orderBy('created_at', 'desc')->get();
+        $contacts = $query->orderBy('is_read', 'asc')   // unread first
+                        ->orderBy('created_at', 'desc')
+                        ->get();
 
-        return response()->json(['contacts' => $contacts]);
+        return response()->json([
+            'contacts'     => $contacts,
+            'unread_count' => Contact::where('is_read', false)->count(),
+        ]);
     }
-  
-    public function destroy($id)
+
+    public function markAsRead($id)
     {
         $contact = Contact::findOrFail($id);
-        $contact->delete();
+        $contact->update(['is_read' => true, 'read_at' => now()]);
 
-        return response()->json(['success' => true, 'message' => 'Contact deleted successfully']);
+        return response()->json([
+            'success'      => true,
+            'unread_count' => Contact::where('is_read', false)->count(),
+        ]);
     }
+
+    public function markAllAsRead()
+    {
+        Contact::where('is_read', false)->update([
+            'is_read' => true,
+            'read_at' => now(),
+        ]);
+
+        return response()->json(['success' => true, 'unread_count' => 0]);
+    }
+
+
+    // ContactController.php
+    // public function markAsRead($id)
+    // {
+    //     $contact = Contact::findOrFail($id);
+    //     $contact->update(['is_read' => true, 'read_at' => now()]);
+
+    //     return response()->json(['success' => true]);
+    // }
+
+    // public function markAllAsRead()
+    // {
+    //     Contact::where('is_read', false)->update([
+    //         'is_read' => true,
+    //         'read_at' => now(),
+    //     ]);
+
+    //     return response()->json(['success' => true]);
+    // }
 
 
     
